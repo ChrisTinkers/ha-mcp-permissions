@@ -1,5 +1,7 @@
 # HA MCP Claude Gateway
 
+Installed version **1.0.3**, running and verified with all three routes on 2026-12-05.
+
 Gives **Claude** (claude.ai custom connectors) access to the three existing MCP servers through **Tailscale Funnel** — free, no own domain, no router port forwarding. It replaces, for Claude, the three OpenAI tunnel apps, which only work with ChatGPT and can keep running in parallel.
 
 ```text
@@ -44,6 +46,23 @@ Upstream secrets may only contain `A-Z a-z 0-9 . _ ~ -`. If an existing secret u
 - Write: listing `todo.ha_weiterentwicklung` works; any other list or service is refused.
 - Config: `packages/*.yaml` readable; `secrets.yaml` refused.
 - `https://<base address>/` and a wrong secret return 404.
+
+## Troubleshooting
+
+The log prints diagnostics after every start (`tailscale version`, `tailscale status`, `funnel status`, `netcheck`, certificate check; public secrets shown as `<secret>`). Test from any PC:
+
+```powershell
+Resolve-DnsName <hostname>.<tailnet>.ts.net -Server 1.1.1.1
+curl.exe -sv --max-time 30 https://<hostname>.<tailnet>.ts.net/ 2>&1 | Select-Object -Last 8
+```
+
+| Symptom | Cause / fix |
+| --- | --- |
+| Log shows a `login.tailscale.com/f/funnel?...` link | Funnel not yet allowed for the tailnet: open the link and approve. |
+| DNS name does not resolve | Funnel not active yet, or MagicDNS/HTTPS certificates disabled in the Tailscale admin console. |
+| DNS OK, but `schannel: failed to receive handshake` / TLS error | Outdated Tailscale client (seen with Alpine's package in 1.0.0–1.0.2). Fixed in 1.0.3. Also check `HTTPS certificate OK` in the log. |
+| curl returns nginx `404` | Funnel works. If Claude still fails, check the connector URL (exact secret, no trailing `/`, no `/mcp`) and look for `denied … 404` vs. `read … 200` in the log. |
+| App stops with `Route '…'` error | Option format; the message names the field (secret values are never logged). |
 
 ## Rotation / revocation
 

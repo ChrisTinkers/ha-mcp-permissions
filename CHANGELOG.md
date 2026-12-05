@@ -1,6 +1,13 @@
-# Changelog — Home Assistant / ChatGPT MCP Suite
+# Changelog — Home Assistant MCP Suite (Claude & ChatGPT)
 
 Each Home Assistant app has its **own version**. The versions below are app versions, not a suite-wide release. The currently installed state was checked live on 2026-11-14.
+
+## 2026-12-05 — Claude access via HA MCP Claude Gateway
+
+- **HA MCP Claude Gateway 1.0.0–1.0.3 (new):** Tailscale Funnel + nginx publishing the read, write and config MCP servers for Claude custom connectors, each behind its own public secret path; no port forwarding, no own domain, no HA/Supervisor API.
+- 1.0.1/1.0.2 added redacted diagnostics; 1.0.3 replaced Alpine's outdated `tailscale` package (Funnel TLS handshakes failed) with the official build.
+- Verified live: `sun.sun` read, `todo.ha_weiterentwicklung` listed without mutation, approved YAML files listed. `secrets.yaml` rejection, denial of other lists/services and write operations not yet re-tested via Claude.
+- ChatGPT tunnels unchanged and still running.
 
 ## 2026-11-14 — Three MCP connections verified
 
