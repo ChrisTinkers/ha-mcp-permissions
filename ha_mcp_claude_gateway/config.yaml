@@ -1,0 +1,34 @@
+name: "HA MCP Claude Gateway"
+version: "1.0.0"
+slug: "ha_mcp_claude_gateway"
+description: "Tailscale-Funnel-Zugang fuer Claude zu den drei fest freigegebenen MCP-Servern"
+url: "https://github.com/ChrisTinkers/ha-mcp-permissions"
+arch:
+  - amd64
+startup: application
+boot: manual
+init: false
+host_network: false
+homeassistant_api: false
+hassio_api: false
+auth_api: false
+docker_api: false
+ports: {}
+options:
+  tailscale_hostname: "ha-mcp-claude"
+  tailscale_auth_key: ""
+  read_public_secret: ""
+  read_upstream: ""
+  write_public_secret: ""
+  write_upstream: ""
+  config_public_secret: ""
+  config_upstream: ""
+schema:
+  tailscale_hostname: "match(^[a-z0-9][a-z0-9-]{0,62}$)"
+  tailscale_auth_key: "password?"
+  read_public_secret: "password?"
+  read_upstream: "password?"
+  write_public_secret: "password?"
+  write_upstream: "password?"
+  config_public_secret: "password?"
+  config_upstream: "password?"
