@@ -160,6 +160,7 @@ if [ -s /run/gateway/c.pem ]; then echo "HTTPS certificate OK"; else echo "HTTPS
 rm -f /run/gateway/c.pem /run/gateway/k.pem
 
 # Connectivity diagnostics (contain no secrets).
+echo "---- tailscale version ----"; tailscale --socket="$SOCKET" version 2>&1 | head -3 || true
 echo "---- tailscale status ----";  tailscale --socket="$SOCKET" status 2>&1 | head -20 || true
 echo "---- funnel status ----";     tailscale --socket="$SOCKET" funnel status 2>&1 || true
 echo "---- netcheck ----";          timeout 60 tailscale --socket="$SOCKET" netcheck 2>&1 || true

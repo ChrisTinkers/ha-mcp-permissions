@@ -1,5 +1,9 @@
 # Changelog — HA MCP Claude Gateway
 
+## 1.0.3
+
+- Use the current official Tailscale build (`tailscale/tailscale:stable`) instead of the outdated Alpine package; log `tailscale version`.
+
 ## 1.0.2
 
 - Show all tailscaled log lines (public secrets redacted) and log `tailscale status`, `funnel status` and `netcheck` after startup.
