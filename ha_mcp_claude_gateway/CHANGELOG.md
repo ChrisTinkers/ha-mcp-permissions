@@ -1,5 +1,9 @@
 # Changelog — HA MCP Claude Gateway
 
+## 1.0.2
+
+- Show all tailscaled log lines (public secrets redacted) and log `tailscale status`, `funnel status` and `netcheck` after startup.
+
 ## 1.0.1
 
 - Show filtered tailscaled diagnostics (certificate/Funnel/errors) with public secrets redacted.

@@ -20,8 +20,8 @@ class ClaudeGatewayMetadataTests(unittest.TestCase):
         config = (APP / "config.yaml").read_text()
         docker = (APP / "Dockerfile").read_text()
         self.assertIn('slug: "ha_mcp_claude_gateway"', config)
-        self.assertIn('version: "1.0.1"', config)
-        self.assertIn("ARG BUILD_VERSION=1.0.1", docker)
+        self.assertIn('version: "1.0.2"', config)
+        self.assertIn("ARG BUILD_VERSION=1.0.2", docker)
 
     def test_isolation(self):
         config = (APP / "config.yaml").read_text()

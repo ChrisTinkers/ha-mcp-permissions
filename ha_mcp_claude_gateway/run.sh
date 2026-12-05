@@ -106,12 +106,12 @@ nginx -t -c "$NGINX_CONF" >/dev/null 2>&1 || fail "Generated nginx configuration
 
 # --- Tailscale (userspace networking: no /dev/net/tun, no host network) ---
 mkdir -p "$STATE_DIR" /var/run/tailscale
-# tailscaled diagnostics are shown, filtered to relevant lines, with every
+# tailscaled diagnostics are shown in full, with every
 # configured public secret replaced (Funnel request lines could contain it).
 rm -f /run/gateway/tslog; mkfifo /run/gateway/tslog
 awk -v secrets="$SEEN_PUBLIC" '
   BEGIN { n = split(secrets, list, " ") }
-  tolower($0) ~ /cert|acme|funnel|serve|tls|https|error|fail|denied|panic/ {
+  {
     for (i = 1; i <= n; i++) gsub(list[i], "<secret>")
     print "[tailscaled] " $0; fflush()
   }' < /run/gateway/tslog &
@@ -158,6 +158,12 @@ timeout 180 tailscale --socket="$SOCKET" cert --cert-file /run/gateway/c.pem --k
   | sed 's/^/[cert] /' || true
 if [ -s /run/gateway/c.pem ]; then echo "HTTPS certificate OK"; else echo "HTTPS certificate NOT available (see [cert]/[tailscaled] lines)"; fi
 rm -f /run/gateway/c.pem /run/gateway/k.pem
+
+# Connectivity diagnostics (contain no secrets).
+echo "---- tailscale status ----";  tailscale --socket="$SOCKET" status 2>&1 | head -20 || true
+echo "---- funnel status ----";     tailscale --socket="$SOCKET" funnel status 2>&1 || true
+echo "---- netcheck ----";          timeout 60 tailscale --socket="$SOCKET" netcheck 2>&1 || true
+echo "---- end of diagnostics ----"
 
 # Exit (and let Home Assistant report the failure) if either process dies.
 while kill -0 "$TS_PID" 2>/dev/null && kill -0 "$NGINX_PID" 2>/dev/null; do
