@@ -106,7 +106,16 @@ nginx -t -c "$NGINX_CONF" >/dev/null 2>&1 || fail "Generated nginx configuration
 
 # --- Tailscale (userspace networking: no /dev/net/tun, no host network) ---
 mkdir -p "$STATE_DIR" /var/run/tailscale
-tailscaled --tun=userspace-networking --statedir="$STATE_DIR" --socket="$SOCKET" >/dev/null 2>&1 &
+# tailscaled diagnostics are shown, filtered to relevant lines, with every
+# configured public secret replaced (Funnel request lines could contain it).
+rm -f /run/gateway/tslog; mkfifo /run/gateway/tslog
+awk -v secrets="$SEEN_PUBLIC" '
+  BEGIN { n = split(secrets, list, " ") }
+  tolower($0) ~ /cert|acme|funnel|serve|tls|https|error|fail|denied|panic/ {
+    for (i = 1; i <= n; i++) gsub(list[i], "<secret>")
+    print "[tailscaled] " $0; fflush()
+  }' < /run/gateway/tslog &
+tailscaled --tun=userspace-networking --statedir="$STATE_DIR" --socket="$SOCKET" > /run/gateway/tslog 2>&1 &
 TS_PID=$!
 ts_state() { tailscale --socket="$SOCKET" status --json 2>/dev/null | jq -r '.BackendState // ""' 2>/dev/null || true; }
 i=0
@@ -142,6 +151,13 @@ tailscale --socket="$SOCKET" funnel --bg "http://127.0.0.1:$LOCAL_PORT" &
 
 DNS="$(tailscale --socket="$SOCKET" status --json | jq -r '.Self.DNSName // ""' | sed 's/\.$//')"
 echo "Public base address: https://$DNS/<public-secret>   (routes:$ENABLED)"
+
+# Fetch/verify the HTTPS certificate now instead of on the first request.
+echo "Checking HTTPS certificate for $DNS ..."
+timeout 180 tailscale --socket="$SOCKET" cert --cert-file /run/gateway/c.pem --key-file /run/gateway/k.pem "$DNS" 2>&1 \
+  | sed 's/^/[cert] /' || true
+if [ -s /run/gateway/c.pem ]; then echo "HTTPS certificate OK"; else echo "HTTPS certificate NOT available (see [cert]/[tailscaled] lines)"; fi
+rm -f /run/gateway/c.pem /run/gateway/k.pem
 
 # Exit (and let Home Assistant report the failure) if either process dies.
 while kill -0 "$TS_PID" 2>/dev/null && kill -0 "$NGINX_PID" 2>/dev/null; do

@@ -1,5 +1,10 @@
 # Changelog — HA MCP Claude Gateway
 
+## 1.0.1
+
+- Show filtered tailscaled diagnostics (certificate/Funnel/errors) with public secrets redacted.
+- Fetch and check the HTTPS certificate at startup and log the result.
+
 ## 1.0.0
 
 - Initial version: Tailscale Funnel (userspace) + local nginx publishing only the read, write and config MCP routes, each behind its own public secret path. Fixed upstream hosts, URI-free access log, no Home Assistant/Supervisor API, no ports, no host network.
