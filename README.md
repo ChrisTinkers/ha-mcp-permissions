@@ -33,5 +33,21 @@ ChatGPT
                                          configuration.yaml
 ```
 
+## Claude access (in progress, 2026-12)
+
+The OpenAI tunnel apps only work with ChatGPT. For Claude, the new [HA MCP Claude Gateway](ha_mcp_claude_gateway/) publishes the same three MCP servers through Tailscale Funnel (free, no own domain, no port forwarding), each behind its own public secret path; everything else returns 404. The ChatGPT tunnels stay unchanged and can run in parallel.
+
+```text
+Claude (claude.ai custom connectors)
+  +-- HA MCP Claude Gateway (Tailscale Funnel + nginx)
+        |-- /<read secret>   --> Home Assistant MCP Server (read-only)
+        |-- /<write secret>  --> HA MCP Permissions (todo.ha_weiterentwicklung only)
+        +-- /<config secret> --> HA MCP Config Reader
+```
+
+Status: code and CI only; not yet installed or verified live.
+
+## ChatGPT tunnels
+
 All three tunnels are separate and running. The user confirmed separate OpenAI API keys for each; secret values cannot be independently compared because Home Assistant masks them. The read tunnel validates its internal target as `http://81f33d0f-ha-mcp:9583/<secret-path>` (the secret path is already the complete endpoint; do not append `/mcp`). Never publish the actual secret path.
 

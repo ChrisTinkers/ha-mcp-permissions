@@ -1,0 +1,6 @@
+# Changelog — HA MCP Claude Gateway
+
+## 1.0.0
+
+- Initial version: Tailscale Funnel (userspace) + local nginx publishing only the read, write and config MCP routes, each behind its own public secret path. Fixed upstream hosts, URI-free access log, no Home Assistant/Supervisor API, no ports, no host network.
+- Not yet installed or verified on the live system.
