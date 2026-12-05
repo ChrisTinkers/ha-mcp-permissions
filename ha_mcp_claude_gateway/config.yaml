@@ -1,5 +1,5 @@
 name: "HA MCP Claude Gateway"
-version: "1.0.0"
+version: "1.0.1"
 slug: "ha_mcp_claude_gateway"
 description: "Tailscale-Funnel-Zugang fuer Claude zu den drei fest freigegebenen MCP-Servern"
 url: "https://github.com/ChrisTinkers/ha-mcp-permissions"
