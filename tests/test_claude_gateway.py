@@ -66,6 +66,7 @@ class ClaudeGatewayScriptTests(unittest.TestCase):
             stub.chmod(0o755)
         script = (APP / "run.sh").read_text()
         script = script.replace("/data/", f"{tmp}/data/").replace("/run/gateway", f"{tmp}/run")
+        script = script.replace("/var/run/tailscale", f"{tmp}/ts")
         (tmp / "t.sh").write_text(script)
         (tmp / "data" / "options.json").write_text(json.dumps(options))
         env = dict(os.environ, PATH=f"{tmp}/bin:{os.environ['PATH']}")
